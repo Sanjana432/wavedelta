@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WaveDelta · Telemetry workbench</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to workbench</a>
+  <header class="top">
+    <a class="brand" href="/">WaveDelta<span aria-hidden="true"> ≋</span></a>
+    <span>Local telemetry workbench</span>
+  </header>
+  <main id="main">
+    <div class="intro">
+      <h1>Keep every reading.<br>Store fewer bytes.</h1>
+      <p>Compare raw sensor readings with a lossless WebAssembly codec. Change the chunk size and see how the same signal packs.</p>
+    </div>
+    <div class="panels">
+      <form id="controls">
+        <h2>Choose a signal</h2>
+        <label for="profile">Sample profile</label>
+        <select id="profile">
+          <option value="smooth">Slow temperature drift</option>
+          <option value="bursts">Temperature with spikes</option>
+          <option value="noise">Random 32-bit readings</option>
+        </select>
+        <div class="input-pair">
+          <label>Samples <input id="count" type="number" min="1" max="100000" value="12000" required></label>
+          <label>Seed <input id="seed" type="number" min="0" max="4294967295" value="42" required></label>
+        </div>
+        <label for="chunk">Readings per chunk</label>
+        <select id="chunk">
+          <option>16</option><option>64</option><option selected>256</option><option>1024</option><option>4096</option>
+        </select>
+        <label for="source" class="file-label">Or use your own CSV</label>
+        <input id="source" type="file" accept=".csv,.txt,text/csv,text/plain" aria-describedby="file-help">
+        <p id="file-help">One signed integer per line, with an optional <code>value</code> header. Your file stays in this browser.</p>
+        <button type="submit" id="compare">Compare storage</button>
+        <p id="status" role="status">Loading the sample comparison.</p>
+      </form>
+      <section class="results" id="results" aria-label="Compression results" hidden>
+        <div class="result-top">
+          <div><h2>Storage comparison</h2><p id="context"></p></div>
+          <button class="secondary" id="export" type="button">Download frame</button>
+        </div>
+        <div class="metrics">
+          <div><span>Raw readings</span><strong id="raw"></strong></div>
+          <div><span>Framed codec</span><strong id="stored"></strong></div>
+          <div><span>Storage change</span><strong id="change"></strong></div>
+        </div>
+        <div class="chart-wrap">
+          <h3>Signal preview</h3>
+          <canvas id="plot" width="900" height="240" aria-label="A preview of the sensor readings" role="img"></canvas>
+          <p id="chart-desc"></p>
+        </div>
+        <div class="facts">
+          <div><h3>Chunk encodings</h3><p id="modes"></p><p id="largest"></p></div>
+          <div><h3>Round trip verified</h3><p id="timing"></p><p>Times include transferring values between JavaScript and WebAssembly.</p></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/app.mjs"></script>
+</body>
+</html>

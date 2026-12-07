@@ -1,0 +1,14 @@
+name: Tests
+on: [push, pull_request]
+jobs:
+  codec:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: rustup target add wasm32-unknown-unknown
+      - run: node scripts/build.mjs
+      - run: node --test
+      - run: node cli.mjs demo noise
