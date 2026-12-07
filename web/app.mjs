@@ -72,6 +72,11 @@ worker.addEventListener('message', ({ data }) => {
   byId('context').textContent = integer.format(stats.count) + ' readings · up to ' + stats.chunkSize + ' per chunk';
   byId('raw').textContent = b(rawBytes);
   byId('stored').textContent = b(frameBytes);
+  for (const [name, value] of [['raw-meter', rawBytes], ['stored-meter', frameBytes]]) {
+    const meter = byId(name);
+    meter.max = Math.max(rawBytes, frameBytes);
+    meter.value = value;
+  }
   byId('change').textContent = rawBytes === frameBytes ? '0%' : percent + '% ' + (frameBytes < rawBytes ? 'smaller' : 'larger');
   byId('change').dataset.expanded = String(frameBytes > rawBytes);
   byId('modes').textContent = stats.raw + ' raw · ' + stats.delta + ' delta · ' + stats.secondOrder + ' delta-of-delta';
@@ -86,13 +91,17 @@ worker.addEventListener('message', ({ data }) => {
 
 worker.addEventListener('error', () => error('The local worker could not load. Check that the codec was built.'));
 form.addEventListener('submit', (event) => { event.preventDefault(); submit(); });
-byId('profile').addEventListener('change', () => { source.value = ''; });
-source.addEventListener('change', () => {
+function updateSource() {
   const custom = source.files.length > 0;
-  byId('profile').disabled = custom;
-  byId('count').disabled = custom;
-  byId('seed').disabled = custom;
-  if (custom) form.requestSubmit();
+  for (const id of ['profile', 'count', 'seed']) byId(id).disabled = custom;
+  byId('sample-reset').hidden = !custom;
+  form.requestSubmit();
+}
+source.addEventListener('change', updateSource);
+byId('sample-reset').addEventListener('click', () => {
+  source.value = '';
+  updateSource();
+  byId('profile').focus();
 });
 byId('export').addEventListener('click', () => {
   if (!downloadable) return;
