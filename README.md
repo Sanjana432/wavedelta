@@ -42,3 +42,5 @@ Each frame begins with `WVD1`, a little-endian 32-bit count, a little-endian 16-
 A raw fallback preserves the input exactly. The frame can exceed the raw baseline because it carries the chunk sizes, modes and checksums. CRC32 detects accidental corruption. The format omits timestamps, compression dictionaries, and a seek index. It targets evenly spaced sample streams with one amplitude per row. The chart keeps the minimum and maximum sample in each display bucket to show short bursts.
 
 Timing covers a warm loaded module plus JavaScript-to-Wasm conversion and memory copies. It excludes file reads and rendering and varies by machine. Browser timing snapshots show one run at a time.
+
+[Engineering walkthrough](ENGINEERING.md) covers a reproducible comparison, the expected evidence, and the model boundary.
